@@ -538,29 +538,26 @@ class _StatBarRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
             child: SizedBox(
               height: 7,
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: (leftRatio * 1000).round().clamp(1, 999),
-                      child: Container(
-                        color: total == 0
-                            ? CourtColors.surfaceBright
-                            : CourtColors.volt,
-                      ),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: (leftRatio * 1000).round().clamp(1, 999),
+                    child: Container(
+                      color: total == 0
+                          ? CourtColors.surfaceBright
+                          : CourtColors.volt,
                     ),
-                    const SizedBox(width: 2),
-                    Expanded(
-                      flex: ((1 - leftRatio) * 1000).round().clamp(1, 999),
-                      child: Container(
-                        color: total == 0
-                            ? CourtColors.surfaceBright
-                            : CourtColors.clay,
-                      ),
+                  ),
+                  const SizedBox(width: 2),
+                  Expanded(
+                    flex: ((1 - leftRatio) * 1000).round().clamp(1, 999),
+                    child: Container(
+                      color: total == 0
+                          ? CourtColors.surfaceBright
+                          : CourtColors.clay,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
