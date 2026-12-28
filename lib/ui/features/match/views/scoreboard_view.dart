@@ -28,6 +28,7 @@ class _ScoreboardViewState extends State<ScoreboardView> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
       backgroundColor: CourtColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
