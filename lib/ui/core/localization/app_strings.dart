@@ -104,9 +104,9 @@ class AppStrings {
   String get tapWinnerHint => isArabic
       ? 'اضغط الآن على اللاعب الذي كسب النقطة ↓'
       : 'Now tap the player who won the point ↓';
-  String get doubleFaultShort => isArabic ? 'خطأ إرسال' : 'D. Fault';
+  String get doubleFaultShort => isArabic ? 'مزدوج (DF)' : 'D. Fault';
   String get errorShort => isArabic ? 'خطأ' : 'Error';
-  String get faultShort => isArabic ? 'خطأ أول (Fault)' : 'Fault';
+  String get faultShort => isArabic ? 'Fault' : 'Fault';
   String get secondServeBadge => isArabic ? 'إرسال ثانٍ' : '2ND SERVE';
   String get firstServePctLabel =>
       isArabic ? 'نسبة الإرسال الأول (1st Serve)' : '1st Serve %';
