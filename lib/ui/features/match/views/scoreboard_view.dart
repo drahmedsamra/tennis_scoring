@@ -522,23 +522,11 @@ class _ScoreboardViewState extends State<ScoreboardView> {
     final config = session.config;
     final snap = session.current;
     final server = snap.currentServer;
-    final serverName = server == PlayerSide.player1
-        ? config.player1Name
-        : config.player2Name;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
-          if (config.trackStats) ...[
-            _buildServeBar(
-              server: server,
-              serverName: serverName,
-              isSecondServe: snap.isSecondServe,
-              strings: strings,
-            ),
-            const SizedBox(height: 10),
-          ],
           Expanded(
             child: Row(
               children: [
@@ -555,6 +543,10 @@ class _ScoreboardViewState extends State<ScoreboardView> {
                     showProActions: config.trackStats,
                     winnerLabel: strings.winner,
                     errorLabel: strings.errorShort,
+                    aceLabel: strings.ace,
+                    faultLabel: snap.isSecondServe
+                        ? strings.doubleFaultShort
+                        : strings.faultShort,
                     accent: CourtColors.volt,
                     onScorePoint: () =>
                         widget.viewModel.scorePoint(PlayerSide.player1),
@@ -567,6 +559,11 @@ class _ScoreboardViewState extends State<ScoreboardView> {
                       PlayerSide.player2,
                       tag: PointTag.unforcedError,
                     ),
+                    onAce: () => widget.viewModel.scorePoint(
+                      PlayerSide.player1,
+                      tag: PointTag.ace,
+                    ),
+                    onFault: widget.viewModel.recordFault,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -583,6 +580,10 @@ class _ScoreboardViewState extends State<ScoreboardView> {
                     showProActions: config.trackStats,
                     winnerLabel: strings.winner,
                     errorLabel: strings.errorShort,
+                    aceLabel: strings.ace,
+                    faultLabel: snap.isSecondServe
+                        ? strings.doubleFaultShort
+                        : strings.faultShort,
                     accent: CourtColors.clay,
                     onScorePoint: () =>
                         widget.viewModel.scorePoint(PlayerSide.player2),
@@ -595,6 +596,11 @@ class _ScoreboardViewState extends State<ScoreboardView> {
                       PlayerSide.player1,
                       tag: PointTag.unforcedError,
                     ),
+                    onAce: () => widget.viewModel.scorePoint(
+                      PlayerSide.player2,
+                      tag: PointTag.ace,
+                    ),
+                    onFault: widget.viewModel.recordFault,
                   ),
                 ),
               ],
@@ -603,40 +609,6 @@ class _ScoreboardViewState extends State<ScoreboardView> {
           const SizedBox(height: 12),
         ],
       ),
-    );
-  }
-
-  Widget _buildServeBar({
-    required PlayerSide server,
-    required String serverName,
-    required bool isSecondServe,
-    required AppStrings strings,
-  }) {
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickTagButton(
-            label: '${strings.ace} • $serverName',
-            icon: Icons.flash_on_rounded,
-            color: CourtColors.volt,
-            onTap: () => widget.viewModel.scorePoint(server, tag: PointTag.ace),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickTagButton(
-            label: isSecondServe
-                ? strings.doubleFaultShort
-                : strings.faultShort,
-            icon: isSecondServe
-                ? Icons.close_rounded
-                : Icons.warning_amber_rounded,
-            color: isSecondServe ? CourtColors.danger : CourtColors.clay,
-            active: isSecondServe,
-            onTap: widget.viewModel.recordFault,
-          ),
-        ),
-      ],
     );
   }
 
@@ -850,63 +822,6 @@ class _CalloutBadge extends StatelessWidget {
   }
 }
 
-class _QuickTagButton extends StatelessWidget {
-  const _QuickTagButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-    this.active = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: active ? color.withValues(alpha: 0.22) : CourtColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: active ? color : CourtColors.border,
-              width: active ? 1.6 : 1,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 16),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: active ? color : CourtColors.textPrimary,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _PlayerTapCard extends StatelessWidget {
   const _PlayerTapCard({
     required this.name,
@@ -919,10 +834,14 @@ class _PlayerTapCard extends StatelessWidget {
     required this.showProActions,
     required this.winnerLabel,
     required this.errorLabel,
+    required this.aceLabel,
+    required this.faultLabel,
     required this.accent,
     required this.onScorePoint,
     required this.onWinner,
     required this.onUnforcedError,
+    required this.onAce,
+    required this.onFault,
   });
 
   final String name;
@@ -935,10 +854,14 @@ class _PlayerTapCard extends StatelessWidget {
   final bool showProActions;
   final String winnerLabel;
   final String errorLabel;
+  final String aceLabel;
+  final String faultLabel;
   final Color accent;
   final VoidCallback onScorePoint;
   final VoidCallback onWinner;
   final VoidCallback onUnforcedError;
+  final VoidCallback onAce;
+  final VoidCallback onFault;
 
   @override
   Widget build(BuildContext context) {
@@ -1088,29 +1011,65 @@ class _PlayerTapCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Per-player one-tap Winner & Unforced Error buttons (Pro Stats mode only)
+              // Per-player one-tap Pro Stats actions inside the card
               if (showProActions && !ultraCompact)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: _MiniCardAction(
-                          label: winnerLabel,
-                          icon: Icons.star_rounded,
-                          color: CourtColors.emerald,
-                          onTap: onWinner,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _MiniCardAction(
+                              label: winnerLabel,
+                              icon: Icons.star_rounded,
+                              color: CourtColors.emerald,
+                              onTap: onWinner,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: _MiniCardAction(
+                              label: errorLabel,
+                              icon: Icons.error_outline_rounded,
+                              color: CourtColors.danger,
+                              onTap: onUnforcedError,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: _MiniCardAction(
-                          label: errorLabel,
-                          icon: Icons.error_outline_rounded,
-                          color: CourtColors.danger,
-                          onTap: onUnforcedError,
-                        ),
-                      ),
+                      const SizedBox(height: 6),
+                      if (isServing)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MiniCardAction(
+                                label: aceLabel,
+                                icon: Icons.flash_on_rounded,
+                                color: CourtColors.volt,
+                                onTap: onAce,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _MiniCardAction(
+                                label: faultLabel,
+                                icon: isSecondServe
+                                    ? Icons.close_rounded
+                                    : Icons.warning_amber_rounded,
+                                color: isSecondServe
+                                    ? CourtColors.danger
+                                    : CourtColors.clay,
+                                emphasized: isSecondServe,
+                                onTap: onFault,
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        // Keep identical vertical alignment between both cards.
+                        const SizedBox(height: 32),
                     ],
                   ),
                 ),
@@ -1128,31 +1087,37 @@ class _MiniCardAction extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onTap,
+    this.emphasized = false,
   });
 
   final String label;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color.withValues(alpha: 0.14),
+      color: color.withValues(alpha: emphasized ? 0.28 : 0.14),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: color.withValues(alpha: 0.45)),
+            border: Border.all(
+              color: color.withValues(alpha: emphasized ? 0.9 : 0.45),
+              width: emphasized ? 1.4 : 1,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: color, size: 14),
+              Icon(icon, color: color, size: 13.5),
               const SizedBox(width: 3),
               Flexible(
                 child: Text(
@@ -1161,7 +1126,7 @@ class _MiniCardAction extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: color,
-                    fontSize: 11.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
