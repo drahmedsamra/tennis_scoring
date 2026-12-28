@@ -44,9 +44,9 @@ class AppStrings {
 
   // Rule labels
   String get setsFormatLabel => isArabic ? 'عدد المجموعات (Sets)' : 'Sets';
-  String get oneSet => isArabic ? '1 Set' : '1 Set';
-  String get bestOf3 => isArabic ? 'Best of 3' : 'Best of 3';
-  String get bestOf5 => isArabic ? 'Best of 5' : 'Best of 5';
+  String get oneSet => isArabic ? '\u200E1 Set' : '1 Set';
+  String get bestOf3 => isArabic ? '\u200EBest of 3' : 'Best of 3';
+  String get bestOf5 => isArabic ? '\u200EBest of 5' : 'Best of 5';
   String get superTbOnlyLabel => isArabic ? 'سوبر تاي بريك' : 'Super Tie-break';
 
   String get gamesPerSetLabel => isArabic ? 'الأشواط في الـ Set' : 'Games per Set';
@@ -270,7 +270,8 @@ class AppStrings {
             config.finalSetFormat == FinalSetFormat.superTiebreak
         ? ' • SUPER TB'
         : '';
-    return '$setsPart • $gamesPart$tbPart • $deucePart$finalPart';
+    final summary = '$setsPart • $gamesPart$tbPart • $deucePart$finalPart';
+    return isArabic ? '\u200E$summary' : summary;
   }
 
   // Match Complete & Stats
