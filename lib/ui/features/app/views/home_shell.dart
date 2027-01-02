@@ -280,6 +280,7 @@ class _HomeShellState extends State<HomeShell> {
                 ),
           bottomNavigationBar: Container(
             decoration: const BoxDecoration(
+              color: CourtColors.surface,
               border: Border(top: BorderSide(color: CourtColors.border)),
             ),
             child: BottomNavigationBar(
@@ -328,30 +329,32 @@ class _HomeShellState extends State<HomeShell> {
             }
             return ColoredBox(
               color: const Color(0xFF040907),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 430,
-                    maxHeight: 880,
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: CourtColors.border,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          blurRadius: 36,
-                          spreadRadius: 4,
-                        ),
-                      ],
+              child: SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 430,
+                      maxHeight: 880,
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: scaffold,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: CourtColors.border,
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            blurRadius: 36,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: scaffold,
+                    ),
                   ),
                 ),
               ),

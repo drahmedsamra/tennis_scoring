@@ -1,0 +1,71 @@
+name: Deploy Tennis Scoring PWA to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable 3.50.1)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build offline-capable Flutter Web PWA
+        run: |
+          flutter build web --release \
+            --base-href /tennis_scoring/app/ \
+            --no-web-resources-cdn \
+            --web-content-hash \
+            --no-wasm-dry-run
+
+      - name: Assemble GitHub Pages site (preserving Privacy Policy)
+        run: |
+          rm -rf _site
+          mkdir -p _site/app
+          cp -r docs/* _site/
+          cp -r build/web/* _site/app/
+          # Remove unused WASM/debug variants to keep Pages deployment fast while preserving Safari & Chrome CanvasKit offline bundles.
+          rm -rf _site/app/canvaskit/skwasm* \
+                 _site/app/canvaskit/wimp* \
+                 _site/app/canvaskit/webparagraph \
+                 _site/app/canvaskit/*.symbols \
+                 _site/app/canvaskit/chromium/*.symbols \
+                 _site/app/flutter.js.map \
+                 _site/app/flutter_service_worker.js
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
